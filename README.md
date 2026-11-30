@@ -1,4 +1,4 @@
-# 🎙️ SonicSense — Multimodal Sentiment Analysis
+# SonicSense: Multimodal Sentiment Analysis
 
 > Fusing BERT text analysis with Wav2Vec 2.0 audio through cross-attention late fusion — with sarcasm detection, emotion trajectory over time, full SHAP explainability, and noise robustness benchmarking.
 
@@ -10,7 +10,11 @@
 
 ---
 
-##  What is this?
+## Why I built this
+
+Honestly, the hardest project I've built. It nearly drove me mad. Getting a text model and an audio model to work together as one was much harder than either on its own.
+
+## What is this?
 
 SonicSense is a **multimodal sentiment analysis system** that analyzes both **what you say** (text) and **how you say it** (audio) to predict emotion more accurately than either modality alone.
 
@@ -24,7 +28,7 @@ It was built as a deep learning project combining:
 
 ---
 
-##  Features
+## Features
 
 | Feature | Description |
 |---------|-------------|
@@ -36,7 +40,7 @@ It was built as a deep learning project combining:
 
 ---
 
-##  Project Structure
+## Project Structure
 
 ```
 SonicSense/
@@ -49,7 +53,7 @@ SonicSense/
 
 ---
 
-##  How to Run
+## How to Run
 
 ### Step 1 — Open the Colab notebook
 Open `multimodal.ipynb` in Google Colab. Make sure you have a **T4 GPU** runtime enabled:
@@ -86,7 +90,7 @@ Open `multimodal-sentiment-analyzer.html` in your browser and click **Analyze Se
 
 ---
 
-##  Subsequent Sessions (Skip Training)
+## Subsequent Sessions (Skip Training)
 
 Once models are saved to Google Drive, you only need to run:
 1. Install cell
@@ -98,7 +102,7 @@ Once models are saved to Google Drive, you only need to run:
 
 ---
 
-##  Model Architecture
+## Model Architecture
 
 ```
 Text Input ──→ BERT (fine-tuned) ──→ Text Logits ──┐
@@ -113,7 +117,7 @@ Audio Input ──→ Wav2Vec2 CNN ──→ Audio Logits ───────�
 
 ---
 
-##  Results
+## Results
 
 | Model | Accuracy |
 |-------|----------|
@@ -125,7 +129,7 @@ Audio Input ──→ Wav2Vec2 CNN ──→ Audio Logits ───────�
 
 ---
 
-##  Tech Stack
+## Tech Stack
 
 **Backend**
 - PyTorch 2.2.1
@@ -148,7 +152,7 @@ Audio Input ──→ Wav2Vec2 CNN ──→ Audio Logits ───────�
 
 ---
 
-##  Dataset
+## Dataset
 
 This project uses the **MELD dataset** (Multimodal EmotionLines Dataset):
 - Paper: [MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversation](https://arxiv.org/abs/1810.02508)
@@ -156,13 +160,13 @@ This project uses the **MELD dataset** (Multimodal EmotionLines Dataset):
 
 ---
 
-##  License
+## License
 
 MIT License — feel free to use and modify.
 
 ---
 
-##  Author
+## Author
 
 Built by **aryan12375**
 
