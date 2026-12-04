@@ -16,12 +16,12 @@ Honestly, the hardest project I've built. It nearly drove me mad. Getting a text
 
 ## What is this?
 
-SonicSense is a **multimodal sentiment analysis system** that analyzes both **what you say** (text) and **how you say it** (audio) to predict emotion more accurately than either modality alone.
+SonicSense is a **multimodal sentiment analysis system** that analyzes both **what you say** (text) and **how you say it** (audio) to predict sentiment. The aim is to beat either modality alone; with the current audio model it doesn't yet (see Results).
 
 It was built as a deep learning project combining:
 - **BERT** fine-tuned on the MELD dataset for text sentiment
 - **Wav2Vec 2.0 CNN** fine-tuned on the same dataset for audio sentiment
-- **Cross-Attention Late Fusion** to dynamically weight both modalities
+- **Cross-Attention Late Fusion** that combines the two models' predictions
 - **SHAP** for token-level explainability
 - **FastAPI** backend served from Google Colab via localtunnel
 - **Vanilla HTML/JS** frontend with Chart.js visualizations
@@ -35,7 +35,7 @@ It was built as a deep learning project combining:
 |  Sarcasm Detection | Detects when text sentiment contradicts audio tone |
 |  Emotion Trajectory | Sliding window inference over audio to show sentiment changing over time |
 |  SHAP · XAI | Per-token attribution scores showing which words drove the prediction |
-|  Cross-Modal Attention | Dynamic weighting of text vs audio per sample |
+|  Cross-Modal Attention | Fuses the text and audio predictions (the per-sample weight it reports is not meaningful yet, see Results) |
 |  Noise Robustness | Benchmark chart showing model accuracy vs SNR across noise types |
 
 ---
@@ -112,7 +112,7 @@ Audio Input ──→ Wav2Vec2 CNN ──→ Audio Logits ───────�
 
 - **Dataset**: MELD (Multimodal EmotionLines Dataset) — 13k utterances from Friends TV show
 - **Labels**: 4-class sentiment (positive, negative, neutral, mixed)
-- **Fusion**: Cross-attention with dynamic per-sample modality weighting
+- **Fusion**: Cross-attention between the text and audio logits (one token per modality)
 - **Explainability**: SHAP partition explainer on BERT tokenizer
 
 ---
@@ -130,6 +130,7 @@ Trained on 1,500 MELD clips (200 for validation) with the notebook's settings, t
 
 What these numbers say:
 - Text carries the signal. The audio model ends up predicting "neutral" for every clip, so it only matches the baseline.
+- The "text vs audio weight" the fusion layer reports is always 100% text. Each modality enters as a single token, and attention over one token has nothing to split.
 - Fusion therefore can't add much yet. The next steps are longer audio training with class weights, and fusing embeddings instead of final logits.
 
 An earlier version of the data-loading cell read fields this copy of MELD doesn't have, and silently trained on empty text and silence labelled "neutral", so every score read 100%. The cell now joins MELD's own transcripts and refuses to run if the data looks wrong.
