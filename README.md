@@ -119,13 +119,20 @@ Audio Input ──→ Wav2Vec2 CNN ──→ Audio Logits ───────�
 
 ## Results
 
-| Model | Accuracy |
-|-------|----------|
-| Text-only (BERT) | ~76% |
-| Audio-only (Wav2Vec2) | ~65% |
-| Fusion (combined) | ~80% |
+Trained on 1,500 MELD clips (200 for validation) with the notebook's settings, then scored on MELD's dev split (1,108 clips the models never saw):
 
-*Results vary based on training sample size and epochs.*
+| Model | Accuracy | Weighted F1 |
+|-------|----------|-------------|
+| Text-only (BERT) | 63.9% | 0.627 |
+| Audio-only (Wav2Vec2) | 42.3% | 0.252 |
+| Fusion (combined) | 63.4% | 0.629 |
+| Always answer "neutral" (baseline) | 42.3% | |
+
+What these numbers say:
+- Text carries the signal. The audio model ends up predicting "neutral" for every clip, so it only matches the baseline.
+- Fusion therefore can't add much yet. The next steps are longer audio training with class weights, and fusing embeddings instead of final logits.
+
+An earlier version of the data-loading cell read fields this copy of MELD doesn't have, and silently trained on empty text and silence labelled "neutral", so every score read 100%. The cell now joins MELD's own transcripts and refuses to run if the data looks wrong.
 
 ---
 
