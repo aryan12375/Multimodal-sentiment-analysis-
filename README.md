@@ -48,6 +48,8 @@ SonicSense/
 ├── multimodal-sentiment-analyzer.html   # Frontend — open in browser
 ├── multimodal.ipynb                     # Google Colab backend notebook
 ├── requirements.txt                     # Python dependencies
+├── how to run.txt                       # Quick-start notes
+├── archive/                             # Older frontend and ngrok notebook (reference only)
 └── README.md
 ```
 
@@ -73,20 +75,21 @@ Open `multimodal.ipynb` in Google Colab. Make sure you have a **T4 GPU** runtime
 | 8 | Save models to Google Drive |
 | 9 | Launch FastAPI server + localtunnel |
 
-### Step 3 — Update the URL in the HTML
+### Step 3 — Open the frontend
 After running the final cell, you'll see:
 ```
 your url is: https://xxxx-xxxx-xxxx.loca.lt
 YOUR TUNNEL PASSWORD IS: XX.XX.XX.XX
 ```
 
-Open `multimodal-sentiment-analyzer.html`, find the `analyze()` function and update:
-```javascript
-const res = await fetch('https://YOUR-URL.loca.lt/analyze', {
+Open the tunnel URL once in your browser and enter the password. Then open the frontend with the
+URL passed as the `api` query parameter. No source edit is needed:
+```text
+multimodal-sentiment-analyzer.html?api=https://xxxx-xxxx-xxxx.loca.lt
 ```
-
-### Step 4 — Open the frontend
-Open `multimodal-sentiment-analyzer.html` in your browser and click **Analyze Sentiment**.
+Without `?api=`, the frontend calls a local backend at `http://localhost:8000`. Click
+**Analyze Sentiment**. The **Simulate** audio button only previews the UI; upload or record real
+audio for multimodal inference.
 
 ---
 

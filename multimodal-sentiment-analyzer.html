@@ -556,14 +556,15 @@ function simulateAudio(){
   audioFile={name:'voice_sample.wav',size:248320,simulated:true};
   document.getElementById('drop-zone').style.display='none';document.getElementById('audio-loaded').style.display='block';
   document.getElementById('afn').textContent='voice_sample.wav';document.getElementById('afs').textContent='242 KB (simulated)';
-  drawMWSim();wvTgt=.7;setTimeout(()=>wvTgt=.45,2000);updateMiss();toast('🎲 Simulated audio loaded');
+  drawMWSim();wvTgt=.7;setTimeout(()=>wvTgt=.45,2000);updateMiss();toast('🎲 Audio UI preview loaded (not sent to the model)');
 }
 
 function updateMiss(){
   const txt=document.getElementById('text-input').value.trim();
   const b=document.getElementById('miss-banner'),m=document.getElementById('miss-text');
   if(!txt&&!audioFile){b.classList.remove('show');return}
-  if(!audioFile){b.classList.add('show');m.innerHTML='<strong>Audio absent</strong> — running text-only mode. Fusion confidence capped ~65%. Use Simulate for full multimodal analysis.';return}
+  if(audioFile?.simulated){b.classList.add('show');m.innerHTML='<strong>Audio preview only</strong> — attach or record a real audio file for multimodal inference. The backend will otherwise run text-only mode.';return}
+  if(!audioFile){b.classList.add('show');m.innerHTML='<strong>Audio absent</strong> — running text-only mode. Attach or record audio for full multimodal analysis.';return}
   if(!txt){b.classList.add('show');m.innerHTML='<strong>Text absent</strong> — running audio-only mode. BERT will output low-confidence neutral. Add a transcript for full analysis.';return}
   b.classList.remove('show');
 }
@@ -576,7 +577,9 @@ function drawMWSim(){
 function drawMW(file){
   const rd=new FileReader();
   rd.onload=e=>{
-    const ac=new(AudioContext||webkitAudioContext)();
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass){drawMWSim();return}
+    const ac=new AudioContextClass();
     ac.decodeAudioData(e.target.result,buf=>{
       const c=document.getElementById('mini-waveform'),x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=80;
       const d=buf.getChannelData(0),w=c.width,h=c.height,step=Math.ceil(d.length/80);x.clearRect(0,0,w,h);
@@ -595,6 +598,7 @@ const CHART_FONT="'DM Mono', monospace";
 const CHART_OPTS={responsive:true,maintainAspectRatio:false,animation:{duration:700}};
 
 function initCharts(){
+  if(typeof Chart==='undefined'){console.warn('Chart.js could not be loaded (offline?); charts are disabled.');return}
   // Trajectory chart
   if(trajC)trajC.destroy();
   trajC=new Chart(document.getElementById('traj-chart').getContext('2d'),{type:'line',data:{labels:[],datasets:[
@@ -638,6 +642,7 @@ function setWindow(el,w){document.querySelectorAll('.wbtn').forEach(b=>b.classLi
 
 // ═══ ANALYZE ══════════════════════════════════════════════════
 // === ANALYZE =============================================================
+const API_BASE = (new URLSearchParams(window.location.search).get('api') || 'http://localhost:8000').replace(/\/+$/, '');
 async function analyze() {
     const text = document.getElementById('text-input').value.trim();
     if (!text && !audioFile) { toast('⚠ Add text or audio first'); return; }
@@ -655,12 +660,13 @@ async function analyze() {
     try {
         const formData = new FormData();
         formData.append('text', text || '');
+        formData.append('window_size', curWindow);
         
-        if (typeof audioFile !== 'undefined' && audioFile) {
+        if (typeof audioFile !== 'undefined' && audioFile instanceof Blob) {
             formData.append('audio', audioFile);
         }
 
-        const res = await fetch('https://ripe-emus-doubt.loca.lt/analyze', {
+        const res = await fetch(`${API_BASE}/analyze`, {
             method: 'POST',
             headers: { 
                 'Bypass-Tunnel-Reminder': 'true' 

@@ -1,0 +1,20 @@
+Training run (Google Colab)
+---------------------------
+
+1. Open multimodal.ipynb in Colab and select a T4 GPU runtime.
+2. Run the cells top to bottom. Skip the cell marked "LEGACY / SKIP".
+   Training downloads MELD and the base models, which takes a while.
+3. The final cell starts the API and a localtunnel. Copy the printed URL,
+   open it once in your browser, and enter the printed tunnel password.
+4. Open the frontend with the URL as a query parameter:
+   multimodal-sentiment-analyzer.html?api=https://YOUR-TUNNEL.loca.lt
+5. Upload or record real audio for multimodal inference. The Simulate button
+   is only a UI preview and is never sent to the model.
+
+Local API
+---------
+Start a compatible FastAPI backend on http://localhost:8000, then open
+multimodal-sentiment-analyzer.html directly. No ?api= parameter is needed.
+
+archive/ holds an older frontend snapshot and an older ngrok notebook. Both are
+for reference only. The ngrok notebook predates the MELD data-loading fix.

@@ -4,16 +4,13 @@ sonicsense_models/
 *.bin
 *.safetensors
 
-# Python
+# Python / notebooks
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 .env
+.ipynb_checkpoints/
 
-# Colab artifacts
+# Tunnel and OS artifacts
 tunnel_log.txt
-*.ipynb_checkpoints
-
-# OS
 .DS_Store
 Thumbs.db
